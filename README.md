@@ -102,18 +102,3 @@ API-ключі не потрібні.
 | GET | `/api/v1/articles/{id}/comments` | коментарі |
 | POST | `/api/v1/articles/{id}/comments` | новий коментар `{"userId","userName","text"}` |
 | DELETE | `/api/v1/comments/{id}?userId=...` | видалити свій коментар |
-
-## Відповідність розділам курсової
-
-| Розділ | Де в коді |
-|---|---|
-| 1. Діаграми компонентів, взаємодії, класів | пояснювальна записка, розділ 1 |
-| 2. Структура меню | `MainActivity.kt` (нижнє меню + стек екранів), меню ☰ у `GazetteTopAppBar` |
-| 3. Розміщення та стилізація UI | `ui/screens`, `ui/theme`, `ui/components` |
-| 4. Моделі даних | `data/model/Models.kt`, `data/local/NewsEntities.kt`, `server/.../model/Models.kt` |
-| 5. Отримання та оновлення даних | `NewsRepository`, ViewModel-і, pull-to-refresh, `NewsCheckWorker` |
-| 6. База даних | Room `AppDatabase` (застосунок), SQLite `GazetteDatabase` (сервер) |
-| 7. Сторонні сервіси | Google News RSS, BBC RSS, GDELT (`server/.../news/NewsProviders.kt`), Coil, WorkManager |
-| 8. Серверна архітектура | `server/` (Ktor, шари routes → service → store), Dockerfile |
-| 9. Обробка запитів і робота з БД на сервері | `routes/Routes.kt`, `news/NewsService.kt`, `db/*Store.kt` |
-| 10. Тестування та налаштування на сервері | `server/src/test` (API + розбір джерел), `app/src/test`, Dockerfile, змінні середовища |
