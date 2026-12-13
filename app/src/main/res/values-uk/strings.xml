@@ -1,0 +1,96 @@
+<resources>
+    <!-- Нижнє меню -->
+    <string name="nav_front">ГОЛОВНА</string>
+    <string name="nav_world">СВІТ</string>
+    <string name="nav_saved">ЗБЕРЕЖЕНЕ</string>
+    <string name="nav_account">ПРОФІЛЬ</string>
+
+    <!-- Рубрики -->
+    <string name="category_front">Головна</string>
+    <string name="category_world">Світ</string>
+    <string name="category_commerce">Економіка</string>
+    <string name="category_innovations">Інновації</string>
+    <string name="category_science">Наука</string>
+    <string name="category_culture">Культура</string>
+    <string name="category_sports">Спорт</string>
+
+    <!-- Загальне -->
+    <string name="menu">Меню</string>
+    <string name="search">Пошук</string>
+    <string name="refresh">Оновити</string>
+    <string name="back">Назад</string>
+    <string name="open">Відкрити</string>
+    <string name="save">Зберегти</string>
+    <string name="cancel">Скасувати</string>
+    <string name="close">Закрити</string>
+    <string name="delete">Видалити</string>
+    <string name="retry">Спробувати ще</string>
+    <string name="state_on">Увімк.</string>
+    <string name="state_off">Вимк.</string>
+
+    <!-- Стрічки -->
+    <string name="loading_dispatches">Завантажуємо свіжі новини…</string>
+    <string name="error_loading">Не вдалося зв\'язатися з редакцією. Перевірте, чи запущено сервер і чи є інтернет.</string>
+    <string name="error_stale">Не вдалося оновити — показано останній збережений випуск.</string>
+    <string name="no_news">Свіжих новин поки немає.</string>
+
+    <!-- Карта -->
+    <string name="world_map_description">Старовинна мапа світу</string>
+    <string name="topics_found">Знайдено тем: %1$d</string>
+    <string name="country_loading">Збираємо новини: %1$s…</string>
+    <string name="country_empty">Свіжих новин для цієї країни поки немає.</string>
+    <string name="read_dispatches">Читати новини →</string>
+    <string name="choose_country">Оберіть країну</string>
+    <string name="find_country">Знайти країну</string>
+
+    <!-- Стаття -->
+    <string name="share_dispatch">Поділитися</string>
+    <string name="share_footer">Читайте більше в The Gazette.</string>
+    <string name="save_article">Зберегти статтю</string>
+    <string name="remove_bookmark">Прибрати із збережених</string>
+    <string name="by_author">Автор: %1$s</string>
+    <string name="read_original">Читати повністю на %1$s →</string>
+    <string name="loading_article">Завантажуємо статтю…</string>
+    <string name="article_not_found">Ця стаття більше недоступна.</string>
+    <string name="comments_title">Коментарі (%1$d)</string>
+    <string name="comment_hint">Поділіться думкою…</string>
+    <string name="post">Надіслати</string>
+    <string name="comment_error">Не вдалося зв\'язатися з сервером. Спробуйте пізніше.</string>
+    <string name="no_comments">Станьте першим, хто прокоментує.</string>
+
+    <!-- Пошук -->
+    <string name="search_hint">Пошук новин</string>
+    <string name="search_prompt">Введіть щонайменше дві літери й натисніть пошук.</string>
+    <string name="search_empty">Нічого не знайдено.</string>
+
+    <!-- Архів -->
+    <string name="archives">Архів</string>
+    <string name="all_topics">Усі теми</string>
+    <string name="no_saved">Тут поки порожньо. Натисніть закладку в статті, щоб зберегти її.</string>
+
+    <!-- Профіль -->
+    <string name="profile">Профіль</string>
+    <string name="profile_picture">Фото профілю</string>
+    <string name="section_account">Обліковий запис</string>
+    <string name="section_preferences">Налаштування</string>
+    <string name="manage_profile">Керування профілем</string>
+    <string name="privacy_data">Конфіденційність і дані</string>
+    <string name="notifications">Сповіщення</string>
+    <string name="language">Мова</string>
+    <string name="theme">Тема</string>
+    <string name="theme_system">Системна</string>
+    <string name="theme_light">Світла</string>
+    <string name="theme_dark">Темна</string>
+    <string name="name">Ім\'я</string>
+    <string name="email">Ел. пошта</string>
+    <string name="notifications_switch">Сповіщення про головні новини</string>
+    <string name="notifications_description">Щогодини перевіряємо головну сторінку й повідомляємо про нову провідну новину.</string>
+    <string name="notifications_denied">Сповіщення заборонені в налаштуваннях системи.</string>
+    <string name="privacy_description">Ваш профіль, збережені статті й налаштування зберігаються лише на цьому пристрої. Коментарі публікуються на сервері The Gazette під вашим ім\'ям.</string>
+    <string name="clear_cache">Очистити кеш новин</string>
+    <string name="cache_cleared">Кеш очищено</string>
+
+    <!-- Сповіщення -->
+    <string name="notification_channel_name">Головні новини</string>
+    <string name="notification_title">The Gazette: головна новина</string>
+</resources>

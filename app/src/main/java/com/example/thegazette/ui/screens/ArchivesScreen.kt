@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,75 +42,74 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.thegazette.R
+import com.example.thegazette.data.model.Article
+import com.example.thegazette.data.model.NewsCategory
+import com.example.thegazette.ui.components.PreviewData
+import com.example.thegazette.ui.components.StatusText
+import com.example.thegazette.ui.util.DateFormats
+import com.example.thegazette.ui.util.LocalAppLanguage
+import com.example.thegazette.ui.viewmodel.AppViewModelProvider
+import com.example.thegazette.ui.viewmodel.ArchivesViewModel
 
 data class SavedArticleItem(
-    val id: Int,
+    val id: String,
     val title: String,
     val date: String,
+    val categoryId: String,
     val category: String,
     @DrawableRes val categoryIconRes: Int
 )
 
+/** Ідентифікатор фільтра «Усі теми». */
+private const val ALL_TOPICS = "__all__"
+
 @Composable
 fun ArchivesScreen(
-    onArticleClick: (Int) -> Unit = {},
-    onRemoveBookmark: (Int) -> Unit = {}
+    onArticleClick: (String) -> Unit = {},
+    viewModel: ArchivesViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
-    var savedArticles by remember {
-        mutableStateOf(
-            listOf(
-                SavedArticleItem(
-                    id = 1,
-                    title = "Nasa heads to Scottish Highlands in its search for life on...",
-                    date = "Oct 7, 2026",
-                    category = "Science",
-                    categoryIconRes = R.drawable.ic_science
-                ),
-                SavedArticleItem(
-                    id = 2,
-                    title = "Hamilton Revives the 1920s with the American Classic Cushion",
-                    date = "Oct 6, 2026",
-                    category = "Fashion",
-                    categoryIconRes = R.drawable.ic_fashion
-                ),
-                SavedArticleItem(
-                    id = 3,
-                    title = "Australian university coatings boost sensitivity for gra...",
-                    date = "Oct 5, 2026",
-                    category = "Innovations",
-                    categoryIconRes = R.drawable.ic_science
-                ),
-                SavedArticleItem(
-                    id = 4,
-                    title = "Ronaldo says Jesus broke his word, apologizes to Portugal team...",
-                    date = "Oct 4, 2026",
-                    category = "Sports",
-                    categoryIconRes = R.drawable.ic_sport
-                ),
-                SavedArticleItem(
-                    id = 5,
-                    title = "2026 Nissan X-Trail Rock Creek: Less rock, more easy listening?",
-                    date = "Oct 3, 2026",
-                    category = "Commerce",
-                    categoryIconRes = R.drawable.ic_commerce
-                )
-            )
+    val saved by viewModel.saved.collectAsStateWithLifecycle()
+    ArchivesContent(
+        savedArticles = saved,
+        onArticleClick = onArticleClick,
+        onRemoveBookmark = viewModel::remove
+    )
+}
+
+@Composable
+fun ArchivesContent(
+    savedArticles: List<Article>,
+    onArticleClick: (String) -> Unit = {},
+    onRemoveBookmark: (String) -> Unit = {}
+) {
+    val language = LocalAppLanguage.current
+    val items = savedArticles.map { article ->
+        val category = NewsCategory.fromId(article.category)
+        SavedArticleItem(
+            id = article.id,
+            title = article.title,
+            date = DateFormats.shortDate(article.publishedAt, language),
+            categoryId = category.id,
+            category = stringResource(category.titleRes),
+            categoryIconRes = category.iconRes
         )
     }
 
-    val dynamicCategories = remember(savedArticles) {
-        listOf("All topics") + savedArticles.map { it.category }.distinct()
+    val dynamicCategories = remember(items) {
+        listOf(ALL_TOPICS) + items.map { it.categoryId }.distinct()
     }
-    var selectedCategory by remember { mutableStateOf("All topics") }
+    var chosenCategory by rememberSaveable { mutableStateOf(ALL_TOPICS) }
+    // Якщо останню статтю теми прибрали — повертаємося до «Усі теми»
+    val selectedCategory = if (chosenCategory in dynamicCategories) chosenCategory else ALL_TOPICS
 
-    val filteredArticles = remember(selectedCategory, savedArticles) {
-        if (selectedCategory == "All topics") savedArticles
-        else savedArticles.filter { it.category == selectedCategory }
-    }
+    val filteredArticles = if (selectedCategory == ALL_TOPICS) items else items.filter { it.categoryId == selectedCategory }
 
     Scaffold(
         topBar = {
@@ -120,7 +120,7 @@ fun ArchivesScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "Archives",
+                    text = stringResource(R.string.archives),
                     fontSize = 24.sp,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -142,14 +142,16 @@ fun ArchivesScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(dynamicCategories) { categoryName ->
-                    val isSelected = categoryName == selectedCategory
+                items(dynamicCategories) { categoryId ->
+                    val isSelected = categoryId == selectedCategory
+                    val label = if (categoryId == ALL_TOPICS) stringResource(R.string.all_topics)
+                    else stringResource(NewsCategory.fromId(categoryId).titleRes)
                     FilterChip(
                         selected = isSelected,
-                        onClick = { selectedCategory = categoryName },
+                        onClick = { chosenCategory = categoryId },
                         label = {
                             Text(
-                                text = categoryName,
+                                text = label,
                                 fontSize = 12.sp,
                             )
                         },
@@ -172,6 +174,13 @@ fun ArchivesScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            if (items.isEmpty()) {
+                StatusText(
+                    text = stringResource(R.string.no_saved),
+                    modifier = Modifier.padding(horizontal = 32.dp, vertical = 48.dp)
+                )
+            }
+
             // Сітка збережених карток (2 колонки)
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
@@ -184,10 +193,7 @@ fun ArchivesScreen(
                     SavedArticleCard(
                         article = article,
                         onCardClick = { onArticleClick(article.id) },
-                        onBookmarkClick = {
-                            onRemoveBookmark(article.id)
-                            savedArticles = savedArticles.filter { it.id != article.id }
-                        }
+                        onBookmarkClick = { onRemoveBookmark(article.id) }
                     )
                 }
             }
@@ -238,7 +244,7 @@ fun SavedArticleCard(
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_saved_light_brown),
-                        contentDescription = "Remove bookmark",
+                        contentDescription = stringResource(R.string.remove_bookmark),
                         tint = Color(0xFF9E7B4F),
                         modifier = Modifier.size(18.dp)
                     )
@@ -286,4 +292,13 @@ fun DottedDivider(
                 )
             }
     )
+}
+
+@androidx.compose.ui.tooling.preview.Preview(name = "Light Mode", showBackground = true)
+@androidx.compose.ui.tooling.preview.Preview(name = "Dark Mode", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ArchivesScreenPreview() {
+    com.example.thegazette.ui.theme.TheGazetteTheme {
+        ArchivesContent(savedArticles = PreviewData.articles)
+    }
 }

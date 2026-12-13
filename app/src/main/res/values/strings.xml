@@ -1,3 +1,100 @@
 <resources>
-    <string name="app_name">The Gazette</string>
+    <string name="app_name" translatable="false">The Gazette</string>
+
+    <!-- Нижнє меню -->
+    <string name="nav_front">FRONT</string>
+    <string name="nav_world">WORLD</string>
+    <string name="nav_saved">SAVED</string>
+    <string name="nav_account">ACCOUNT</string>
+
+    <!-- Рубрики -->
+    <string name="category_front">Front Page</string>
+    <string name="category_world">World</string>
+    <string name="category_commerce">Commerce</string>
+    <string name="category_innovations">Innovations</string>
+    <string name="category_science">Science</string>
+    <string name="category_culture">Culture</string>
+    <string name="category_sports">Sports</string>
+
+    <!-- Загальне -->
+    <string name="menu">Menu</string>
+    <string name="search">Search</string>
+    <string name="refresh">Refresh</string>
+    <string name="back">Back</string>
+    <string name="open">Open</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="delete">Delete</string>
+    <string name="retry">Try again</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+
+    <!-- Стрічки -->
+    <string name="loading_dispatches">Loading the latest dispatches…</string>
+    <string name="error_loading">Couldn\'t reach the newsroom. Check that the server is running and you\'re online.</string>
+    <string name="error_stale">Couldn\'t update — showing the last saved edition.</string>
+    <string name="no_news">No fresh dispatches yet.</string>
+
+    <!-- Карта -->
+    <string name="world_map_description">Vintage World Map</string>
+    <string name="topics_found">%1$d Topics Found</string>
+    <string name="country_loading">Gathering dispatches from %1$s…</string>
+    <string name="country_empty">No fresh dispatches for this country yet.</string>
+    <string name="read_dispatches">Read Dispatches →</string>
+    <string name="choose_country">Choose a country</string>
+    <string name="find_country">Find a country</string>
+
+    <!-- Стаття -->
+    <string name="share_dispatch">Share dispatch</string>
+    <string name="share_footer">Read more in The Gazette.</string>
+    <string name="save_article">Save article</string>
+    <string name="remove_bookmark">Remove bookmark</string>
+    <string name="by_author">By %1$s</string>
+    <string name="read_original">Read the full story at %1$s →</string>
+    <string name="loading_article">Loading the article…</string>
+    <string name="article_not_found">This article is no longer available.</string>
+    <string name="comments_title">Comments (%1$d)</string>
+    <string name="comment_hint">Share your thoughts…</string>
+    <string name="post">Post</string>
+    <string name="comment_error">Couldn\'t reach the server. Try again later.</string>
+    <string name="no_comments">Be the first to comment.</string>
+
+    <!-- Пошук -->
+    <string name="search_hint">Search the news</string>
+    <string name="search_prompt">Type at least two letters and press search.</string>
+    <string name="search_empty">Nothing found.</string>
+
+    <!-- Архів -->
+    <string name="archives">Archives</string>
+    <string name="all_topics">All topics</string>
+    <string name="no_saved">Nothing saved yet. Tap the bookmark on any article to keep it here.</string>
+
+    <!-- Профіль -->
+    <string name="profile">Profile</string>
+    <string name="profile_picture">Profile Picture</string>
+    <string name="section_account">Account</string>
+    <string name="section_preferences">Preferences</string>
+    <string name="manage_profile">Manage Profile</string>
+    <string name="privacy_data">Privacy &amp; Data</string>
+    <string name="notifications">Notifications</string>
+    <string name="language">Language</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_ukrainian" translatable="false">Українська</string>
+    <string name="name">Name</string>
+    <string name="email">Email</string>
+    <string name="notifications_switch">Breaking news alerts</string>
+    <string name="notifications_description">Once an hour we check the front page and let you know about a new lead story.</string>
+    <string name="notifications_denied">Notifications are blocked in the system settings.</string>
+    <string name="privacy_description">Your profile, saved articles and settings are stored only on this device. Comments you post are published on The Gazette server under your name.</string>
+    <string name="clear_cache">Clear cached news</string>
+    <string name="cache_cleared">Cache cleared</string>
+
+    <!-- Сповіщення -->
+    <string name="notification_channel_name">Breaking news</string>
+    <string name="notification_title">The Gazette: lead story</string>
 </resources>

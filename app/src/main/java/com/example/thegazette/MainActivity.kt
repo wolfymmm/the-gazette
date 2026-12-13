@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.StringRes
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,33 +24,69 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.thegazette.data.model.ThemeMode
+import com.example.thegazette.data.settings.AppSettings
 import com.example.thegazette.ui.screens.AccountScreen
 import com.example.thegazette.ui.screens.ArchivesScreen
 import com.example.thegazette.ui.screens.ArticleDetailsScreen
+import com.example.thegazette.ui.screens.CountryNewsScreen
 import com.example.thegazette.ui.screens.FrontPageScreen
+import com.example.thegazette.ui.screens.SearchScreen
+import com.example.thegazette.ui.screens.TopBarMenuItem
 import com.example.thegazette.ui.screens.WorldMapScreen
 import com.example.thegazette.ui.theme.TheGazetteTheme
+import com.example.thegazette.ui.util.ProvideAppLanguage
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
-enum class BottomNavItem(val title: String, val iconRes: Int) {
-    FRONT("FRONT", R.drawable.ic_front),
-    WORLD("WORLD", R.drawable.ic_world),
-    SAVED("SAVED", R.drawable.ic_saved),
-    ACCOUNT("ACCOUNT", R.drawable.ic_account)
+enum class BottomNavItem(@StringRes val titleRes: Int, val iconRes: Int) {
+    FRONT(R.string.nav_front, R.drawable.ic_front),
+    WORLD(R.string.nav_world, R.drawable.ic_world),
+    SAVED(R.string.nav_saved, R.drawable.ic_saved),
+    ACCOUNT(R.string.nav_account, R.drawable.ic_account)
+}
+
+/** Екрани, що відкриваються поверх нижнього меню (простий стек навігації). */
+sealed interface Overlay {
+    val key: String
+
+    data class ArticleDetails(val articleId: String) : Overlay {
+        override val key get() = "article-$articleId"
+    }
+
+    data class CountryNews(val countryCode: String) : Overlay {
+        override val key get() = "country-$countryCode"
+    }
+
+    data object Search : Overlay {
+        override val key get() = "search"
+    }
 }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val settingsRepository = appContainer.settings
+        // Читаємо збережені тему й мову до першого кадру, щоб не було «мигання»
+        val initialSettings = runBlocking { settingsRepository.settings.first() }
+
         setContent {
-            TheGazetteTheme {
+            val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = initialSettings)
+            GazetteRoot(settings) {
                 MainRootScreen()
             }
         }
@@ -56,23 +94,63 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
+fun GazetteRoot(settings: AppSettings, content: @Composable () -> Unit) {
+    val darkTheme = when (settings.theme) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+    ProvideAppLanguage(settings.language) {
+        TheGazetteTheme(darkTheme = darkTheme, content = content)
+    }
+}
+
+@Composable
 fun MainRootScreen() {
     val navItems = remember { BottomNavItem.entries.toTypedArray() }
-    var currentItem by remember { mutableStateOf(BottomNavItem.FRONT) }
+    var currentItem by rememberSaveable { mutableStateOf(BottomNavItem.FRONT) }
 
-    // Стан перегляду конкретної статті (null = відображається стрічка)
-    var selectedArticleId by remember { mutableStateOf<Int?>(null) }
+    // Стек екранів поверх вкладок (порожній = відображаються вкладки)
+    val backStack = remember { mutableStateListOf<Overlay>() }
+    val stateHolder = rememberSaveableStateHolder()
 
-    // Обробка системного жесту/кнопки "Назад" на пристрої
-    BackHandler(enabled = selectedArticleId != null) {
-        selectedArticleId = null
+    fun open(overlay: Overlay) {
+        backStack.add(overlay)
     }
 
-    if (selectedArticleId != null) {
-        // Екран детального читання статті на повний екран
-        ArticleDetailsScreen(
-            onBackClick = { selectedArticleId = null }
-        )
+    fun close() {
+        if (backStack.isNotEmpty()) backStack.removeAt(backStack.lastIndex)
+    }
+
+    // Обробка системного жесту/кнопки "Назад" на пристрої
+    BackHandler(enabled = backStack.isNotEmpty()) { close() }
+
+    val openArticle: (String) -> Unit = { id -> open(Overlay.ArticleDetails(id)) }
+    val commonMenu = listOf(
+        TopBarMenuItem(stringResource(R.string.search)) { open(Overlay.Search) },
+        TopBarMenuItem(stringResource(R.string.archives)) { currentItem = BottomNavItem.SAVED },
+        TopBarMenuItem(stringResource(R.string.profile)) { currentItem = BottomNavItem.ACCOUNT }
+    )
+
+    val top = backStack.lastOrNull()
+    if (top != null) {
+        stateHolder.SaveableStateProvider(top.key) {
+            when (top) {
+                is Overlay.ArticleDetails -> ArticleDetailsScreen(
+                    articleId = top.articleId,
+                    onBackClick = ::close
+                )
+                is Overlay.CountryNews -> CountryNewsScreen(
+                    countryCode = top.countryCode,
+                    onBackClick = ::close,
+                    onArticleClick = openArticle
+                )
+                Overlay.Search -> SearchScreen(
+                    onBackClick = ::close,
+                    onArticleClick = openArticle
+                )
+            }
+        }
     } else {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
@@ -89,21 +167,23 @@ fun MainRootScreen() {
                 ) {
                     navItems.forEach { item ->
                         val isSelected = currentItem == item
+                        val title = stringResource(item.titleRes)
                         NavigationBarItem(
                             selected = isSelected,
                             onClick = { currentItem = item },
                             icon = {
                                 Icon(
                                     painter = painterResource(id = item.iconRes),
-                                    contentDescription = item.title,
+                                    contentDescription = title,
                                     modifier = Modifier.size(20.dp)
                                 )
                             },
                             label = {
                                 Text(
-                                    text = item.title,
+                                    text = title,
                                     fontSize = 10.sp,
-                                    lineHeight = 12.sp
+                                    lineHeight = 12.sp,
+                                    maxLines = 1
                                 )
                             },
                             colors = NavigationBarItemDefaults.colors(
@@ -119,42 +199,23 @@ fun MainRootScreen() {
             }
         ) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding)) {
-                when (currentItem) {
-                    BottomNavItem.FRONT -> {
-                        FrontPageScreen(
-                            onArticleClick = { articleId ->
-                                selectedArticleId = articleId
-                            }
+                stateHolder.SaveableStateProvider("tab-${currentItem.name}") {
+                    when (currentItem) {
+                        BottomNavItem.FRONT -> FrontPageScreen(
+                            onArticleClick = openArticle,
+                            onSearchClick = { open(Overlay.Search) },
+                            menuItems = commonMenu.drop(1)
                         )
-                    }
-                    BottomNavItem.WORLD -> {
-                        WorldMapScreen(
-                            onArticleClick = { articleId ->
-                                selectedArticleId = articleId
-                            }
+                        BottomNavItem.WORLD -> WorldMapScreen(
+                            onArticleClick = openArticle,
+                            onOpenCountryNews = { code -> open(Overlay.CountryNews(code)) },
+                            menuItems = commonMenu
                         )
-                    }
-                    BottomNavItem.SAVED -> {
-                        ArchivesScreen(
-                            onArticleClick = { articleId ->
-                                selectedArticleId = articleId
-                            }
-                        )
-                    }
-                    BottomNavItem.ACCOUNT -> {
-                        AccountScreen()
+                        BottomNavItem.SAVED -> ArchivesScreen(onArticleClick = openArticle)
+                        BottomNavItem.ACCOUNT -> AccountScreen()
                     }
                 }
             }
         }
-    }
-}
-
-@androidx.compose.ui.tooling.preview.Preview(name = "Main Screen - Light", showBackground = true)
-@androidx.compose.ui.tooling.preview.Preview(name = "Main Screen - Dark", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun MainRootScreenPreview() {
-    com.example.thegazette.ui.theme.TheGazetteTheme {
-        MainRootScreen()
     }
 }

@@ -24,4 +24,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "The Gazette"
 include(":app")
- 
+
+// Серверна частина (Ktor). Запуск: gradlew :server:run, тести: gradlew :server:test
+includeBuild("server")
